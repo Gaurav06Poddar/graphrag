@@ -129,7 +129,7 @@ class ConversationHistory:
                 if current_qa_turn:
                     qa_turns.append(current_qa_turn)
                 current_qa_turn = QATurn(user_query=turn, assistant_answers=[])
-            else:
+            elif turn.role == ConversationRole.ASSISTANT:
                 if current_qa_turn:
                     current_qa_turn.assistant_answers.append(turn)  # type: ignore
         if current_qa_turn:
