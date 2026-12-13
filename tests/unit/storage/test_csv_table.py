@@ -236,3 +236,35 @@ class TestCSVTableCloseIdempotent:
         """Closing a table that was never written to is a no-op."""
         table = CSVTable(storage, "empty", truncate=True)
         await table.close()
+
+
+class TestCSVTableLength:
+    """Verify length() counts logical CSV rows rather than physical newlines."""
+
+    @pytest.fixture
+    def storage(self, tmp_path: Path) -> FileStorage:
+        return FileStorage(base_dir=str(tmp_path))
+
+    async def test_length_with_multiline_fields_and_no_trailing_newline(
+        self,
+        storage: FileStorage,
+        tmp_path: Path,
+    ):
+        (tmp_path / "multiline.csv").write_text(
+            'id,text\n1,"line1\nline2"\n2,"single"',
+            encoding="utf-8",
+        )
+        table = CSVTable(storage, "multiline")
+        rows = [row async for row in table]
+        assert await table.length() == len(rows) == 2
+
+    async def test_length_empty_and_header_only_files(
+        self,
+        storage: FileStorage,
+        tmp_path: Path,
+    ):
+        (tmp_path / "empty.csv").write_text("", encoding="utf-8")
+        assert await CSVTable(storage, "empty").length() == 0
+
+        (tmp_path / "header_only.csv").write_text("id,text\n", encoding="utf-8")
+        assert await CSVTable(storage, "header_only").length() == 0
