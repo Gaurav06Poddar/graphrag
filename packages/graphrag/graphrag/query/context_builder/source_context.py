@@ -33,8 +33,8 @@ def build_text_unit_context(
         return ("", {})
 
     if shuffle_data:
-        random.seed(random_state)
-        random.shuffle(text_units)
+        text_units = list(text_units)
+        random.Random(random_state).shuffle(text_units)
 
     # add context header
     current_context_text = f"-----{context_name}-----" + "\n"
